@@ -1,0 +1,22 @@
+services:
+  dopplergeist:
+    build: .
+    image: dopplergeist:local
+    container_name: dopplergeist
+    init: true
+    stop_grace_period: 30s
+    ports:
+      # Host and container ports must match: the service's Host check uses its own port.
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - jobs:/data/jobs
+      - cache:/home/dopplergeist/.cache/dopplergeist
+      - ./data:/data/input:ro
+    # Offline by default. To allow public flight/terrain downloads (hours, tens of GB), use:
+    command: serve --host 0.0.0.0 --port 8765 --jobs /data/jobs --online --max-runtime 14400
+
+volumes:
+  jobs:
+    name: dopplergeist-jobs
+  cache:
+    name: dopplergeist-cache
